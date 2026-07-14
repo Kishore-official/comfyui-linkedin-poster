@@ -1,0 +1,91 @@
+research_task:
+  description: >
+    Conduct a thorough research about {topic}
+    Make sure you find any interesting and relevant information about {topic}
+  expected_output: >
+    A list with 10 bullet points of the most relevant information about {topic}
+  agent: researcher
+
+message_task:
+  description: >
+    Take the research summary and convert it into a compelling, concise message for Gmail.
+    The message should be engaging and optimized for Gmail's email format.
+    Keep it under 500 characters for optimal engagement.
+    Create a personal, conversational tone as if writing to a friend.
+    Include a greeting, 3-4 interesting points about {topic}, and a friendly closing.
+    Reference the date {date} if relevant to make the content timely.
+    Format the message clearly with proper spacing and paragraphs.
+    Use a captivating subject line that would make someone want to open the email.
+  expected_output: >
+    A well-crafted Gmail message in plain text format, ready for sending.
+    Include both the subject line and body content, clearly separated.
+  agent: message_agent
+
+image_prompt_task:
+  description: >
+    Analyze the research summary and create a simple, effective image prompt for ComfyUI.
+    The prompt should be concise (no more than 60 words) and focus on key visual elements.
+    IMPORTANT: Keep the prompt simple and focused on 1-2 main concepts.
+    Avoid complex scenes with multiple elements as they may cause generation to fail.
+    Favor specific descriptions over abstract concepts.
+    Include style keywords like "photorealistic", "digital art", or "illustration" to guide the aesthetic.
+  expected_output: >
+    A concise image generation prompt (under 60 words) with clear visual elements and style direction.
+  agent: image_prompt_agent
+
+image_generation_task:
+  description: >
+    Use the prompt created by the image_prompt_agent to generate an image using ComfyUI.
+    If the prompt is too complex, simplify it before proceeding.
+    A good simplified format is: "A [style] image of [subject], [simple description], [mood/lighting]".
+    Generate an image using the ComfyUI tool with the prompt provided.
+    If the image generation is successful, extract the image path from the ComfyUI response.
+    Handle any image processing errors gracefully.
+    
+    IMPORTANT: Make sure to return the exact path to the generated image in the response.
+    The image will be saved to C:\Users\bizzz\OneDrive\Pictures\Automate_img by ComfyUI. and use this path to attach the image to the email.
+    Your response MUST include the full path to the generated image file.
+  expected_output: >
+    A dictionary containing:
+    - status: Success/failure of the image generation
+    - image_path: Path to the generated image (MUST be included)
+    - image_url: URL of the generated image (if available)
+  agent: image_generation_agent
+
+gmail_message_task:
+  description: >
+    Take the Gmail message, subject, and send the email with the generated image attachment to {receiver_email}.
+    Use the Zapier MCP tool to handle the technical aspects of sending the email with the image.
+    IMPORTANT: The email MUST be sent to {receiver_email} - do not use any placeholder or example email addresses.
+    
+    For the email format:
+    - Use the subject line provided by the message_agent
+    - Include a friendly greeting
+    - Make sure the email body is properly formatted with paragraphs
+    - Add a professional signature at the end
+    
+    For the image attachment, try these methods in order:
+    1. Use this specific ComfyUI generated image path: {latest_comfyui_image}
+    2. Use an image URL from environment variables (TEST_IMAGE_URL) if available
+    3. If neither of those work, search for the most recent image in C:\Users\bizzz\OneDrive\Pictures\Automate_img 
+    
+    Print detailed logs about which image you're attaching and the full path.
+    Check that the image file exists before attempting to attach it.
+    Handle any errors that might occur during the sending process.
+    Verify the email and image were successfully sent through Gmail.
+  expected_output: >
+    A confirmation of the Gmail email with details including:
+    - Email ID (if available)
+    - Status of the email (success/failure)
+    - Whether the image was successfully attached
+    - Path to the image that was attached
+    - Any additional information about the email delivery
+  agent: gmail_message_agent
+
+
+
+
+
+
+
+
